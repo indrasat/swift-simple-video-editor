@@ -11,6 +11,7 @@
 		300CEF251E97C18E007A6AF8 /* EditingToolTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 300CEF241E97C18E007A6AF8 /* EditingToolTableViewCell.swift */; };
 		30823E981E973D4600653582 /* CustomViewControllerAnimatedTransitioning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30823E971E973D4600653582 /* CustomViewControllerAnimatedTransitioning.swift */; };
 		30A6B6DA1E96558700539C67 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A6B6D91E96558700539C67 /* AppDelegate.swift */; };
+		30A6B6DB1E96558700539C67 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A6B6DC1E96558700539C67 /* SceneDelegate.swift */; };
 		30A6B6E41E96558700539C67 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 30A6B6E21E96558700539C67 /* LaunchScreen.storyboard */; };
 		30A6B6EC1E9655F200539C67 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A6B6EB1E9655F200539C67 /* MainViewController.swift */; };
 		30A6B6EE1E96920700539C67 /* VideoEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A6B6ED1E96920700539C67 /* VideoEditorViewController.swift */; };
@@ -35,6 +36,7 @@
 		30823E971E973D4600653582 /* CustomViewControllerAnimatedTransitioning.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CustomViewControllerAnimatedTransitioning.swift; sourceTree = "<group>"; };
 		30A6B6D61E96558700539C67 /* VideoEditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VideoEditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		30A6B6D91E96558700539C67 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		30A6B6DC1E96558700539C67 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		30A6B6E31E96558700539C67 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		30A6B6E51E96558700539C67 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		30A6B6EB1E9655F200539C67 /* MainViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				30A6B6D91E96558700539C67 /* AppDelegate.swift */,
+				30A6B6DC1E96558700539C67 /* SceneDelegate.swift */,
 				30C83C481E99E2D40003E8DF /* EntranceScreen */,
 				30C83C471E99E2B90003E8DF /* VideoEditorScreen */,
 				300CEF201E977CD6007A6AF8 /* Assets.xcassets */,
@@ -299,6 +302,7 @@
 			files = (
 				30823E981E973D4600653582 /* CustomViewControllerAnimatedTransitioning.swift in Sources */,
 				30A6B6DA1E96558700539C67 /* AppDelegate.swift in Sources */,
+				30A6B6DB1E96558700539C67 /* SceneDelegate.swift in Sources */,
 				30C83C541E9A25C10003E8DF /* PreviewStickerCollectionViewCell.swift in Sources */,
 				30C83C4D1E99E4F60003E8DF /* EffectsView.swift in Sources */,
 				30A6B6EE1E96920700539C67 /* VideoEditorViewController.swift in Sources */,
@@ -368,7 +372,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				"MTL_ENABLE_DEBUG_INFO[sdk=iphonesimulator*]" = disable;
 				ONLY_ACTIVE_ARCH = YES;
@@ -415,7 +419,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 11.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";

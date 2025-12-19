@@ -8,7 +8,7 @@
 
 import AVKit
 import AVFoundation
-import MobileCoreServices
+import UniformTypeIdentifiers
 import Photos
 import iCimulator
 /**
@@ -164,7 +164,7 @@ extension VideoEditorViewController {
     // Add 3 buttons and auto layout them
     func addButtons() {
         let backButton = UIButton(type: .system)
-        backButton.setImage(#imageLiteral(resourceName: "back").withRenderingMode(.alwaysOriginal), for: .normal)
+        backButton.setImage(UIImage(named: "back")?.withRenderingMode(.alwaysOriginal), for: .normal)
         backButton.translatesAutoresizingMaskIntoConstraints = false
         bottomTabBar.addSubview(backButton)
         backButton.centerYAnchor.constraint(equalTo: bottomTabBar.centerYAnchor).isActive = true
@@ -174,7 +174,7 @@ extension VideoEditorViewController {
         backButton.addTarget(self, action: #selector(backButtonTapped), for: .touchUpInside)
         
         let snapShotButton = UIButton(type: .system)
-        snapShotButton.setImage(#imageLiteral(resourceName: "snapShot").withRenderingMode(.alwaysOriginal), for: .normal)
+        snapShotButton.setImage(UIImage(named: "snapShot")?.withRenderingMode(.alwaysOriginal), for: .normal)
         snapShotButton.translatesAutoresizingMaskIntoConstraints = false
         bottomTabBar.addSubview(snapShotButton)
         snapShotButton.centerYAnchor.constraint(equalTo: bottomTabBar.centerYAnchor).isActive = true
@@ -184,7 +184,7 @@ extension VideoEditorViewController {
         snapShotButton.addTarget(self, action: #selector(snapShotButtonTapped), for: .touchUpInside)
         
         let doneButton = UIButton(type: .system)
-        doneButton.setImage(#imageLiteral(resourceName: "done").withRenderingMode(.alwaysOriginal), for: .normal)
+        doneButton.setImage(UIImage(named: "done")?.withRenderingMode(.alwaysOriginal), for: .normal)
         doneButton.translatesAutoresizingMaskIntoConstraints = false
         bottomTabBar.addSubview(doneButton)
         doneButton.centerYAnchor.constraint(equalTo: bottomTabBar.centerYAnchor).isActive = true
@@ -303,7 +303,7 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
             return
         }
         videoPickerController.sourceType = .photoLibrary
-        videoPickerController.mediaTypes = [kUTTypeMovie as String]
+        videoPickerController.mediaTypes = [UTType.movie.identifier]
         videoPickerController.allowsEditing = true
         self.present(videoPickerController, animated: true, completion: nil)
         // After users have picked a video,
@@ -311,13 +311,17 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         //  below get called
     }
     
-    private func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [String : Any]) {
+    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
         // This is called when users are picking a video for merging purpose.
-        // Set class property for merging viedo
-        self.mergeVideoURL = info["UIImagePickerControllerReferenceURL"] as? URL
-        self.mergeVideoAsset = AVURLAsset(url: mergeVideoURL!)
+        // Set class property for merging video
+        if let mediaURL = info[.mediaURL] as? URL {
+            self.mergeVideoURL = mediaURL
+            self.mergeVideoAsset = AVURLAsset(url: mediaURL)
+        }
         self.dismiss(animated: true, completion: nil)
-        self.mergeVideos()
+        if self.mergeVideoURL != nil {
+            self.mergeVideos()
+        }
     }
     
     // Helper function to merge 2 videos
@@ -338,14 +342,14 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         if willInsert {
             //  If users had chosen to insert, we insert the second video inside the first video
             do {
-                try compositionVideoTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoPlayerView.currentPlayingTime), of: videoTrack, at: CMTime.zero)
-                try compositionAudioTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoPlayerView.currentPlayingTime), of: audioTrack, at: CMTime.zero)
+                try compositionVideoTrack.insertTimeRange(CMTimeRange(start: .zero, duration: videoPlayerView.currentPlayingTime), of: videoTrack, at: .zero)
+                try compositionAudioTrack.insertTimeRange(CMTimeRange(start: .zero, duration: videoPlayerView.currentPlayingTime), of: audioTrack, at: .zero)
                 var currentEndTime = videoPlayerView.currentPlayingTime
-                try compositionVideoTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: (mergeVideoAsset?.duration)!), of: mergingVideoTrack, at: currentEndTime!)
-                try compositionAudioTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: (mergeVideoAsset?.duration)!), of: mergingAudioTrack, at: currentEndTime!)
+                try compositionVideoTrack.insertTimeRange(CMTimeRange(start: .zero, duration: (mergeVideoAsset?.duration)!), of: mergingVideoTrack, at: currentEndTime!)
+                try compositionAudioTrack.insertTimeRange(CMTimeRange(start: .zero, duration: (mergeVideoAsset?.duration)!), of: mergingAudioTrack, at: currentEndTime!)
                 currentEndTime = currentEndTime! + (mergeVideoAsset?.duration)!
-                try compositionVideoTrack.insertTimeRange(CMTimeRangeMake(start: videoPlayerView.currentPlayingTime, duration: videoAsset.duration), of: videoTrack, at: currentEndTime!)
-                try compositionAudioTrack.insertTimeRange(CMTimeRangeMake(start: videoPlayerView.currentPlayingTime, duration: videoAsset.duration), of: audioTrack, at: currentEndTime!)
+                try compositionVideoTrack.insertTimeRange(CMTimeRange(start: videoPlayerView.currentPlayingTime, duration: videoAsset.duration), of: videoTrack, at: currentEndTime!)
+                try compositionAudioTrack.insertTimeRange(CMTimeRange(start: videoPlayerView.currentPlayingTime, duration: videoAsset.duration), of: audioTrack, at: currentEndTime!)
             }
             catch{
                 alertErrors()
@@ -354,10 +358,10 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         } else {
             // Users had chosen to append second video to the end of the first video
             do {
-                try compositionVideoTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: videoTrack, at: CMTime.zero)
-                try compositionAudioTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: audioTrack, at: CMTime.zero)
-                try compositionVideoTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: (mergeVideoAsset?.duration)!), of: mergingVideoTrack, at: videoAsset.duration)
-                try compositionAudioTrack.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: (mergeVideoAsset?.duration)!), of: mergingAudioTrack, at: videoAsset.duration)
+                try compositionVideoTrack.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: videoTrack, at: .zero)
+                try compositionAudioTrack.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: audioTrack, at: .zero)
+                try compositionVideoTrack.insertTimeRange(CMTimeRange(start: .zero, duration: (mergeVideoAsset?.duration)!), of: mergingVideoTrack, at: videoAsset.duration)
+                try compositionAudioTrack.insertTimeRange(CMTimeRange(start: .zero, duration: (mergeVideoAsset?.duration)!), of: mergingAudioTrack, at: videoAsset.duration)
             }
             catch{
                 alertErrors()
@@ -419,11 +423,11 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         
         // Add 2 parts of video around the pivot in reversed order.
         do {
-            try compositionVideoTrack!.insertTimeRange(CMTimeRangeMake(start: partition, duration: videoAsset.duration), of: videoTrack, at: CMTime.zero)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: partition, duration: videoAsset.duration), of: audioTrack, at: CMTime.zero)
+            try compositionVideoTrack!.insertTimeRange(CMTimeRange(start: partition, duration: videoAsset.duration), of: videoTrack, at: .zero)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: partition, duration: videoAsset.duration), of: audioTrack, at: .zero)
             let currentEndTime = videoAsset.duration - partition
-            try compositionVideoTrack?.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: partition), of: videoTrack, at: currentEndTime)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: partition), of: audioTrack, at: currentEndTime)
+            try compositionVideoTrack?.insertTimeRange(CMTimeRange(start: .zero, duration: partition), of: videoTrack, at: currentEndTime)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: partition), of: audioTrack, at: currentEndTime)
         } catch {
             alertErrors()
             return
@@ -490,10 +494,10 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         
         // Insert our video into the MutableCompositon except the triming part
         do {
-            try compositionVideoTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: startTrimTime), of: videoTrack, at: CMTime.zero)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: startTrimTime), of: audioTrack, at: CMTime.zero)
-            try compositionVideoTrack!.insertTimeRange(CMTimeRangeMake(start: endTrimTime, duration: videoAsset.duration), of: videoTrack, at: startTrimTime)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: endTrimTime, duration: videoAsset.duration), of: audioTrack, at: startTrimTime)
+            try compositionVideoTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: startTrimTime), of: videoTrack, at: .zero)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: startTrimTime), of: audioTrack, at: .zero)
+            try compositionVideoTrack!.insertTimeRange(CMTimeRange(start: endTrimTime, duration: videoAsset.duration), of: videoTrack, at: startTrimTime)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: endTrimTime, duration: videoAsset.duration), of: audioTrack, at: startTrimTime)
         } catch {
             alertErrors()
             return
@@ -543,20 +547,20 @@ extension VideoEditorViewController: UINavigationControllerDelegate, UIImagePick
         
         // Add our video tracks and audio tracks into the Mutable Composition normal order
         do {
-            try compositionVideoTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: videoTrack, at: CMTime.zero)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: audioTrack, at: CMTime.zero)
+            try compositionVideoTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: videoTrack, at: .zero)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: audioTrack, at: .zero)
         } catch {
             alertErrors()
             return
         }
-        
+
         let videoDuration = videoAsset.duration
-        
+
         // Change video's speed
         let finalTimeScale : Int64 = videoDuration.value / speed * 100
         // Use scaleTimeTange to change video speed
-        compositionVideoTrack!.scaleTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoDuration), toDuration: CMTimeMake(value: finalTimeScale, timescale: videoDuration.timescale))
-        compositionAudioTrack!.scaleTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoDuration), toDuration: CMTimeMake(value: finalTimeScale, timescale: videoDuration.timescale))
+        compositionVideoTrack!.scaleTimeRange(CMTimeRange(start: .zero, duration: videoDuration), toDuration: CMTime(value: finalTimeScale, timescale: videoDuration.timescale))
+        compositionAudioTrack!.scaleTimeRange(CMTimeRange(start: .zero, duration: videoDuration), toDuration: CMTime(value: finalTimeScale, timescale: videoDuration.timescale))
         
         export(mutableComposition)
     }
@@ -734,13 +738,13 @@ extension VideoEditorViewController {
         
         // Add our video tracks and audio tracks into the Mutable Composition normal order
         do {
-            try compositionVideoTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: videoTrack, at: CMTime.zero)
-            try compositionAudioTrack!.insertTimeRange(CMTimeRangeMake(start: CMTime.zero, duration: videoAsset.duration), of: audioTrack, at: CMTime.zero)
+            try compositionVideoTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: videoTrack, at: .zero)
+            try compositionAudioTrack!.insertTimeRange(CMTimeRange(start: .zero, duration: videoAsset.duration), of: audioTrack, at: .zero)
         } catch {
             alertErrors()
             return AVMutableComposition()
         }
-        
+
         return mutableComposition
     }
     
@@ -783,7 +787,7 @@ extension VideoEditorViewController {
         
         // Create a watermark CALayer and configurate it
         let watermarkLayer = CALayer()
-        watermarkLayer.contents = #imageLiteral(resourceName: "watermark").cgImage
+        watermarkLayer.contents = UIImage(named: "watermark")?.cgImage
         watermarkLayer.contentsGravity = CALayerContentsGravity.resizeAspectFill
         let videoWidth = videoAsset.tracks(withMediaType: AVMediaType.video)[0].naturalSize.width
         let watermarkWidth = videoWidth/6
@@ -815,12 +819,12 @@ extension VideoEditorViewController {
         containerLayer.addSublayer(addedLayer)
         
         let layerComposition = AVMutableVideoComposition()
-        layerComposition.frameDuration = CMTimeMake(value: 1, timescale: 30)
+        layerComposition.frameDuration = CMTime(value: 1, timescale: 30)
         layerComposition.renderSize = videoSize
         layerComposition.animationTool = AVVideoCompositionCoreAnimationTool(postProcessingAsVideoLayer: videoLayer, in: containerLayer)
-        
+
         let instruction = AVMutableVideoCompositionInstruction()
-        instruction.timeRange = CMTimeRangeMake(start: CMTime.zero, duration: mutableComposition.duration)
+        instruction.timeRange = CMTimeRange(start: .zero, duration: mutableComposition.duration)
         let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: videoTrack)
         instruction.layerInstructions = [layerInstruction]
         layerComposition.instructions = [instruction]
@@ -856,7 +860,10 @@ extension VideoEditorViewController {
                 let videoPlayer = AVPlayer(url: exportURL)
                 let playerViewController = AVPlayerViewController()
                 playerViewController.player = videoPlayer
-                UIApplication.shared.keyWindow?.rootViewController?.present(playerViewController, animated: false, completion: nil)
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let window = windowScene.windows.first {
+                    window.rootViewController?.present(playerViewController, animated: false, completion: nil)
+                }
             })
         } else {
             // Other wise, we reload the videoPlayerView to play the new edited video

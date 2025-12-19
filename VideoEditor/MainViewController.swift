@@ -8,7 +8,7 @@
 
 import AVKit
 import AVFoundation
-import MobileCoreServices
+import UniformTypeIdentifiers
 import iCimulator
 
 class MainViewController: UIViewController {
@@ -33,7 +33,7 @@ class MainViewController: UIViewController {
     // Create a button to capture a video from the camera
     let cameraButton: UIButton = {
         let cameraButton = UIButton(type: .system)
-        cameraButton.setImage(#imageLiteral(resourceName: "camera").withRenderingMode(.alwaysOriginal), for: .normal)
+        cameraButton.setImage(UIImage(named: "camera")?.withRenderingMode(.alwaysOriginal), for: .normal)
         cameraButton.layer.cornerRadius = cameraButton.frame.width/2
         cameraButton.layer.shadowColor = UIColor.gray.cgColor
         cameraButton.layer.shadowOffset = CGSize(width: 7, height: 7)
@@ -46,7 +46,7 @@ class MainViewController: UIViewController {
     // Create a button to open gallery
     let galleryButton: UIButton = {
         let galleryButton = UIButton(type: .system)
-        galleryButton.setImage(#imageLiteral(resourceName: "gallery").withRenderingMode(.alwaysOriginal), for: .normal)
+        galleryButton.setImage(UIImage(named: "gallery")?.withRenderingMode(.alwaysOriginal), for: .normal)
         galleryButton.layer.cornerRadius = galleryButton.frame.width/2
         galleryButton.layer.shadowColor = UIColor.gray.cgColor
         galleryButton.layer.shadowOffset = CGSize(width: 7, height: 7)
@@ -112,7 +112,7 @@ extension MainViewController: UIImagePickerControllerDelegate, UINavigationContr
         if UIImagePickerController.isSourceTypeAvailable(.photoLibrary) == false { return }
         videoPickerController.allowsEditing = true
         videoPickerController.sourceType = .photoLibrary
-        videoPickerController.mediaTypes = [kUTTypeMovie as String]
+        videoPickerController.mediaTypes = [UTType.movie.identifier]
         videoPickerController.modalPresentationStyle = .custom
         self.present(videoPickerController, animated: true, completion: nil)
     }
@@ -136,14 +136,16 @@ extension MainViewController: UIImagePickerControllerDelegate, UINavigationContr
     }
     
     // After picking a video, we dismiss the picker view controller and present the editor view controller
-    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [String : Any]) {
-        let videoURL = info["UIImagePickerControllerReferenceURL"] as? URL
+    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+        let videoURL = info[.mediaURL] as? URL
         self.dismiss(animated: true, completion: nil)
-        
+
+        guard let url = videoURL else { return }
+
         // We create a VideoEditorViewController to play video as well as for editing purpose
         let videoEditorViewController = VideoEditorViewController()
-        videoEditorViewController.videoURL = videoURL
-        videoEditorViewController.videoAsset = AVURLAsset(url: videoURL!)
+        videoEditorViewController.videoURL = url
+        videoEditorViewController.videoAsset = AVURLAsset(url: url)
         videoEditorViewController.transitioningDelegate = self
         self.present(videoEditorViewController, animated: true, completion: nil)
     }
